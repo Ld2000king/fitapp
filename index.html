@@ -127,20 +127,7 @@ h2{font-size:20px;font-weight:600}
 .ab-icon{width:var(--tap);height:var(--tap);display:grid;place-items:center;border-radius:50%;color:rgba(255,255,255,.75);flex-shrink:0;
   transition:background .25s,color .25s,transform .25s}
 .ab-icon:hover{background:rgba(255,255,255,.09);color:#fff;transform:scale(1.06)}
-.ab-icon:focus-visible,.ab-cta:focus-visible,.ab-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.ab-search{display:flex;align-items:center;height:var(--tap);width:var(--tap);border-radius:12px;border:1px solid transparent;overflow:hidden;
-  transition:width .5s var(--ab-ease),border-color .3s,background .3s,box-shadow .3s}
-.ab-search input{flex:1;min-width:0;background:none;border:0;outline:none;color:#fff;font:400 16px var(--font);opacity:0;transition:opacity .25s .1s}
-.ab-search input::placeholder{color:rgba(255,255,255,.45)}
-.ab-search input::-webkit-search-cancel-button{display:none}
-.ab-kbd,.ab-x{opacity:0;transition:opacity .25s .15s;flex-shrink:0}
-.ab-kbd{font:600 10px ui-monospace,Menlo,monospace;letter-spacing:.05em;padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.09);color:rgba(255,255,255,.6);margin-inline:4px}
-.ab-x{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:rgba(255,255,255,.7)}
-.ab-x svg{width:16px;height:16px}
-.ab-x:hover{background:rgba(255,255,255,.09);color:#fff}
-.ab-search.is-open{width:300px;border-color:color-mix(in srgb,var(--ab-accent) 70%,transparent);background:rgba(255,107,74,.06);box-shadow:0 0 0 4px rgba(255,107,74,.1)}
-.ab-search.is-open .ab-icon{color:var(--ab-accent);background:transparent;transform:none}
-.ab-search.is-open input,.ab-search.is-open .ab-kbd,.ab-search.is-open .ab-x{opacity:1}
+.ab-cta:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .ab-cta{height:var(--tap);padding:0 var(--s2);border-radius:12px;display:flex;align-items:center;gap:6px;font:600 15px var(--font);color:#fff;white-space:nowrap;flex-shrink:0;
   background:rgba(255,255,255,.07);border:1px solid color-mix(in srgb,var(--ab-accent) 60%,transparent);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 18px -6px var(--ab-accent);transition:background .3s,border-color .3s,transform .3s var(--ab-ease)}
@@ -148,9 +135,8 @@ h2{font-size:20px;font-weight:600}
 .ab-cta .ab-sweep span{display:inline-block;transition:color .25s,transform .35s var(--ab-ease);transition-delay:calc(var(--i)*35ms)}
 .ab-cta:hover{background:rgba(255,255,255,.11);border-color:var(--ab-accent);transform:translateY(-1px)}
 .ab-cta:hover .ab-sweep span,.ab-cta:focus-visible .ab-sweep span{color:var(--ab-accent-2);transform:translateY(-1px)}
-.ab-wrap.is-empty .ab-search,.ab-wrap.is-empty .ab-cta{display:none}
-.ab-wrap.is-searching .ab-word{display:none}
-@media (max-width:480px){.ab-word{display:none}.ab-search.is-open{width:min(250px,calc(100vw - 150px))}.ab-wrap.is-searching .ab-cta{display:none}}
+.ab-wrap.is-empty .ab-cta{display:none}
+@media (max-width:480px){.ab-word{display:none}}
 @media (prefers-reduced-motion:reduce){.ab-wrap,.ab-wrap *,.ab-wrap *::before,.ab-wrap *::after{transition-duration:0s!important;transition-delay:0s!important}}
 .nomatch{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:var(--s3);text-align:center;color:var(--muted)}
 .nomatch b{color:var(--text);font-weight:600}
@@ -328,8 +314,6 @@ h2{font-size:20px;font-weight:600}
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
-  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
 </svg>
 
@@ -351,12 +335,6 @@ h2{font-size:20px;font-weight:600}
   <nav class="ab" id="ab" aria-label="פעולות">
     <span class="ab-logo" aria-label="על זה"><span class="ab-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="ab-word">על זה</span></span>
     <div class="ab-actions">
-      <div class="ab-search" id="abSearch">
-        <button class="ab-icon" id="abSearchBtn" aria-label="חיפוש ברישומים"><svg class="i"><use href="#i-search"/></svg></button>
-        <input id="abSearchInput" type="search" placeholder="חיפוש ברישומים…" tabindex="-1" autocomplete="off">
-        <span class="ab-kbd" dir="ltr">ESC</span>
-        <button class="ab-x" id="abSearchClose" aria-label="סגירת החיפוש" tabindex="-1"><svg class="i"><use href="#i-x"/></svg></button>
-      </div>
       <button class="ab-cta" id="addBtn"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span class="ab-sweep" id="addLbl"></span></button>
     </div>
   </nav>
@@ -585,21 +563,11 @@ detail.addEventListener('click',e=>{
 
 /* applebar behaviour */
 {
-  const bar=document.getElementById('ab'),search=document.getElementById('abSearch'),input=document.getElementById('abSearchInput'),closeBtn=document.getElementById('abSearchClose');
-  let tT=0;
+  const bar=document.getElementById('ab');let tT=0;
   bar.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')abWrap.classList.add('is-active');});
-  bar.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!search.classList.contains('is-open'))abWrap.classList.remove('is-active');});
-  bar.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){abWrap.classList.add('is-active');clearTimeout(tT);tT=setTimeout(()=>{if(!search.classList.contains('is-open'))abWrap.classList.remove('is-active');},1400);}});
+  bar.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')abWrap.classList.remove('is-active');});
+  bar.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){abWrap.classList.add('is-active');clearTimeout(tT);tT=setTimeout(()=>abWrap.classList.remove('is-active'),1400);}});
   bar.addEventListener('pointermove',e=>bar.style.setProperty('--mx',(e.clientX-bar.getBoundingClientRect().left)+'px'));
-  const open=()=>{if(abWrap.classList.contains('is-empty'))return;search.classList.add('is-open');abWrap.classList.add('is-active','is-searching');input.tabIndex=0;closeBtn.tabIndex=0;setTimeout(()=>input.focus(),120);};
-  const close=()=>{search.classList.remove('is-open');abWrap.classList.remove('is-searching');input.value='';q='';input.tabIndex=-1;closeBtn.tabIndex=-1;renderDetail();if(!bar.matches(':hover'))abWrap.classList.remove('is-active');};
-  document.getElementById('abSearchBtn').addEventListener('click',()=>search.classList.contains('is-open')?input.focus():open());
-  closeBtn.addEventListener('click',close);
-  input.addEventListener('input',()=>{q=input.value;renderDetail();});
-  addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&search.classList.contains('is-open')&&!sheet.classList.contains('on'))close();
-    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();open();}
-  });
 }
 
 /* sheet */

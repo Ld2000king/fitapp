@@ -9,7 +9,7 @@ A daily health log: heart rate, sleep, steps, water, weight and coffee. Hebrew, 
 - **Onboarding (goodonboarding):** pick a goal, what gets in the way, swipe cards, pick metrics, then a demo where you log 3 real measurements. At the end the app opens with your own metrics and entries.
 - **Card carousel (carousel):** at rest the side cards are dust; when you swipe they fold with a rainbow rim.
 - **Card design (bubblenev):** smoked glass, an iridescent rim, and a soap bubble with each metric's icon.
-- **Bottom bar (applebar):** a glass pill that stretches to full width, search through entries, and the add-measurement button.
+- **Bottom bar (applebar):** a glass pill that stretches to full width, with the logo and the add-measurement button.
 - **gwebapp rules:** one primary color, 8px spacing, 44px tap targets, empty states, plain-language errors, Undo.
 - **Dark mode only:** the app is always dark, whatever the device setting.
 
