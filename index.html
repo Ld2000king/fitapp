@@ -251,6 +251,12 @@ h2{font-size:20px;font-weight:600}
 #onb .chip{flex:1;min-height:var(--tap);border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#fff;font-weight:600;direction:ltr;transition:background .2s,transform .15s}
 #onb .chip:hover{background:rgba(255,255,255,.18)}
 #onb .chip:active{transform:scale(.95)}
+#onb .other{display:flex;gap:8px;margin-top:8px;position:relative;z-index:1}#onb .other[hidden]{display:none}
+#onb .other input{flex:1;height:var(--tap);border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:16px var(--font);padding:0 12px;direction:ltr;text-align:right}
+#onb .other input::placeholder{color:rgba(255,255,255,.55)}
+#onb .chip.ok{flex:none;padding:0 16px;background:#fff;color:#111}
+#onb .oerr{position:relative;z-index:1;color:#FFB4C6;font-size:13px;margin-top:6px;min-height:0}
+#onb .oerr:empty{display:none}
 #onb .chip[aria-pressed=true]{background:#fff;color:#111}
 #onb .dc.done .val::after{content:" ✓";color:var(--ok)}
 #onb .count{margin-top:16px;text-align:center;font-weight:600;font-size:17px;min-height:26px}
@@ -815,7 +821,7 @@ const SCREENS=[
    <h1>כל המדדים שלך.<br>מקום אחד. שתי נגיעות.</h1>
    <p class="sub">דופק, שינה, צעדים ושתייה — בלי פתקים מפוזרים ובלי טפסים.</p>
    <div class="hero" aria-hidden="true">${['steps','pulse','sleep'].map(k=>{const m=METRICS[k];return`<div class="mc" style="--t:${m.t}"><span class="bub">${m.e}</span><b>${m.n}</b><small>היום</small><div class="v">${{steps:'9.8',pulse:'61',sleep:'7.4'}[k]}<span>${k==='steps'?'k':m.u}</span></div></div>`;}).join('')}</div>`,
-   cta:'בואו נתחיל',extra:`<p class="tag"><b>על זה</b> · אנחנו כאן לדאוג לך ולהיות על זה</p><p class="tag">לוקח פחות מדקה · בלי הרשמה</p><button class="link" id="onbSkip">דלג ישר לאפליקציה</button>`}),
+   cta:'בואו נתחיל',extra:`<p class="tag"><b>על זה</b> · אנחנו כאן לדאוג לך ולהיות על זה</p><p class="tag">לוקח פחות מדקה</p>`}),
  /* 2 goal */ ()=>({html:`
    <h1>מה הכי חשוב לך עכשיו?</h1><p class="sub">אפשר לבחור כמה. נבנה סביבן את המסך הראשון שלך.</p>
    <div class="opts" role="group">${GOALS.map(g=>`<button class="opt multi" data-goal="${g.id}" aria-pressed="${S.goals.includes(g.id)}"><span class="e">${g.e}</span>${g.l}<span class="ck"></span></button>`).join('')}</div>`,
@@ -823,12 +829,12 @@ const SCREENS=[
  /* 3 pains */ ()=>({html:`
    <h1>${S.goals.length===1?`מה מפריע לך ${esc(gl(S.goals[0]))}?`:'מה מפריע לך להגיע לזה?'}</h1><p class="sub">אפשר לבחור כמה. אין תשובה לא נכונה.</p>
    <div class="opts" role="group">${PAINS.map(p=>`<button class="opt multi" data-pain="${p.id}" aria-pressed="${S.pains.has(p.id)}"><span class="e">${p.e}</span>${p.l}<span class="ck"></span></button>`).join('')}</div>`,
-   cta:'המשך'}),
+   cta:'המשך',ok:()=>S.pains.size>0,extra:`<p class="hint" id="phint">${S.pains.size?`נבחרו ${S.pains.size}`:'בחרו לפחות אחת'}</p>`}),
  /* 4 relate */ ()=>({html:`
-   <h1>זה נשמע כמוך?</h1><p class="sub">החליקו ימינה אם כן, שמאלה אם לא.</p>
+   <h1>זה נשמע כמוך?</h1><p class="sub">החליקו ימינה אם כן, שמאלה אם לא — על כל אחד מהמשפטים.</p>
    <div class="deck" id="deck">${RELATE.map((r,i)=>`<div class="rc" data-i="${i}"><span class="stamp y">כן, זה אני</span><span class="stamp n">לא ממש</span>„${esc(r)}”<small>${i+1} מתוך ${RELATE.length}</small></div>`).reverse().join('')}</div>
    <div class="yn"><button class="n" data-ans="0" aria-label="לא ממש">✕</button><button class="y" data-ans="1" aria-label="כן, זה אני">✓</button></div>`,
-   cta:'דלג',ghostCta:true,onMount:mountDeck}),
+   noCta:true,onMount:mountDeck}),
  /* 5 solution */ ()=>{const picked=PAINS.filter(p=>S.pains.has(p.id));const list=(picked.length?picked:PAINS.slice(0,3));
    return{html:`<h1>ככה זה עובד אצלך</h1><p class="sub">${picked.length?'מה שסימנת, ואיך „על זה” מטפלת בזה:':'הדברים שהכי מפריעים לרוב האנשים, ואיך „על זה” מטפלת בזה:'}</p>
    <div class="sol">${list.map(p=>`<div><s>${esc(p.l)}</s><b>${esc(p.f)}</b></div>`).join('')}</div>`,cta:'נשמע טוב'};},
@@ -838,7 +844,7 @@ const SCREENS=[
    <tr><td>כל המדדים במסך אחד</td><td class="y1" aria-label="כן">✓</td><td class="n1" aria-label="לא">✕</td></tr>
    <tr><td>סה״כ וממוצע יומי אוטומטי</td><td class="y1" aria-label="כן">✓</td><td class="n1" aria-label="לא">✕</td></tr>
    <tr><td>רישום בשתי נגיעות</td><td class="y1" aria-label="כן">✓</td><td class="n1" aria-label="לא">✕</td></tr>
-   <tr><td>חיפוש לפי שעה, ערך או הערה</td><td class="y1" aria-label="כן">✓</td><td class="n1" aria-label="לא">✕</td></tr>
+   <tr><td>אתגר שבועי מול חברים</td><td class="y1" aria-label="כן">✓</td><td class="n1" aria-label="לא">✕</td></tr>
    </tbody></table>`,cta:'בואו נבחר מדדים'}),
  /* 7 preferences */ ()=>{if(!S.metrics.size&&S.goals.length){S.goals.forEach(g=>S.metrics.add(g));['water','steps','pulse'].forEach(k=>{if(S.metrics.size<3)S.metrics.add(k);});}
    return{html:`<h1>מה נעקוב אחריו?</h1><p class="sub">בחרו לפחות ${NEED}. אלה יהיו הכרטיסים שלך — אפשר לשנות אחר כך.</p>
@@ -846,9 +852,10 @@ const SCREENS=[
    <p class="hint" id="mhint"></p>`,cta:'בנו לי את הכרטיסים',ok:()=>S.metrics.size>=NEED,onMount:mHint};},
  /* 8 processing */ ()=>({html:`<div class="proc"><div class="ring" aria-hidden="true"></div><h1>בונים את הכרטיסים שלך…</h1>
    <ul class="plist" id="plist"><li>מסדרים ${S.metrics.size} מדדים</li><li>${S.goals.length===1?`שמים את „${esc(gl(S.goals[0]))}” ראשון`:'שמים את המטרות שלך ראשונות'}</li><li>מכינים את היום הראשון</li></ul></div>`,auto:true,onMount:runProc}),
- /* 9 demo */ ()=>{const ks=order();return{html:`<h1>הרישום הראשון שלך</h1><p class="sub">נגיעה בערך = נרשם. רשמו ${NEED} מדידות של היום.</p>
+ /* 9 demo */ ()=>{const ks=order();return{html:`<h1>הרישום הראשון שלך</h1><p class="sub">נגיעה בערך = נרשם. אין ערך מתאים? „אחר” ורושמים מספר מדויק. רשמו ${NEED} מדידות של היום.</p>
    <div class="dcards">${ks.map(k=>{const m=METRICS[k],v=S.logs[k];return`<section class="dc${v?' done':''}" style="--t:${m.t}" data-k="${k}"><div class="row"><span class="bub" aria-hidden="true">${m.e}</span><div><b>${m.n}</b><small>${esc(m.d)}</small></div><span class="val">${v?esc(v)+(m.u?' '+m.u:''):'—'}</span></div>
-     <div class="chips" role="group" aria-label="${esc(m.n)}">${m.chips.map(c=>`<button class="chip" data-k="${k}" data-v="${c}" aria-pressed="${v===c}">${c}</button>`).join('')}</div></section>`;}).join('')}</div>
+     <div class="chips" role="group" aria-label="${esc(m.n)}">${m.chips.map(c=>`<button class="chip" data-k="${k}" data-v="${c}" aria-pressed="${v===c}">${c}</button>`).join('')}<button class="chip" data-other="${k}" aria-pressed="${!!v&&!m.chips.includes(v)}">אחר</button></div>
+     <div class="other" hidden><input inputmode="decimal" autocomplete="off" aria-label="ערך מדויק: ${esc(m.n)}" placeholder="ערך מדויק${m.u?' ('+m.u+')':''}"><button class="chip ok" data-save="${k}">שמור</button></div><p class="oerr" role="alert"></p></section>`;}).join('')}</div>
    <p class="count" id="count" aria-live="polite"></p>`,cta:'הראו לי את הסיכום',ok:()=>Object.keys(S.logs).length>=NEED,onMount:countLbl};},
  /* 10 value */ ()=>{const now=new Date(),hm=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,ks=order().filter(k=>S.logs[k]);
    return{html:`<h1>היום הראשון שלך מוכן</h1><p class="sub">זה בדיוק מה שתראו באפליקציה — הכרטיסים שלך והרישומים של היום.</p>
@@ -866,7 +873,7 @@ function render(){
   cur=SCREENS[idx]();try{sessionStorage.setItem('madadim-onb-step',idx);}catch(_){}
   const total=SCREENS.length;bar.style.width=`${Math.min(100,(idx+1)/total*100)}%`;stepLbl.textContent=`${idx+1}/${total}`;
   back.hidden=idx===0||cur.auto;
-  screen.innerHTML=`<div class="screen">${cur.html}${cur.auto?'':`<div class="foot"><button class="btn ${cur.ghostCta?'ghost':'primary'}" id="cta">${esc(cur.cta)}</button>${cur.extra||''}</div>`}</div>`;
+  screen.innerHTML=`<div class="screen">${cur.html}${cur.auto||cur.noCta?'':`<div class="foot"><button class="btn ${cur.ghostCta?'ghost':'primary'}" id="cta">${esc(cur.cta)}</button>${cur.extra||''}</div>`}</div>`;
   if(cur.onMount)cur.onMount();refreshCta();host.scrollTop=0;
   const h=screen.querySelector('h1');h&&h.setAttribute('tabindex','-1');h&&h.focus({preventScroll:true});
 }
@@ -875,13 +882,19 @@ const next=()=>{if(idx<SCREENS.length-1){idx++;render();}};
 back.onclick=()=>{if(idx>0){idx--;if(SCREENS[idx]().auto)idx--;render();}};
 screen.addEventListener('click',e=>{
   const t=e.target;
-  if(t.closest('#onbSkip')){finishOnb(null);return;}
   if(t.closest('#cta')){if(idx===SCREENS.length-1){finishOnb({goals:[...S.goals],metrics:order(),logs:{...S.logs}});return;}next();return;}
   const g=t.closest('[data-goal]');if(g){const id=g.dataset.goal;S.goals=S.goals.includes(id)?S.goals.filter(x=>x!==id):[...S.goals,id];S.metrics.clear();S.logs={};persist();g.setAttribute('aria-pressed',S.goals.includes(id));const h=document.getElementById('ghint');if(h)h.textContent=S.goals.length?`נבחרו ${S.goals.length}`:'בחרו לפחות אחת';refreshCta();return;}
-  const p=t.closest('[data-pain]');if(p){const id=p.dataset.pain;S.pains.has(id)?S.pains.delete(id):S.pains.add(id);p.setAttribute('aria-pressed',S.pains.has(id));persist();return;}
+  const p=t.closest('[data-pain]');if(p){const id=p.dataset.pain;S.pains.has(id)?S.pains.delete(id):S.pains.add(id);p.setAttribute('aria-pressed',S.pains.has(id));persist();const h=document.getElementById('phint');if(h)h.textContent=S.pains.size?`נבחרו ${S.pains.size}`:'בחרו לפחות אחת';refreshCta();return;}
   const m=t.closest('[data-metric]');if(m){const id=m.dataset.metric;if(S.metrics.has(id)){S.metrics.delete(id);delete S.logs[id];}else S.metrics.add(id);m.setAttribute('aria-pressed',S.metrics.has(id));persist();mHint();refreshCta();return;}
-  const c=t.closest('.chip');if(c){const k=c.dataset.k;S.logs[k]=c.dataset.v;persist();const card=c.closest('.dc'),M=METRICS[k];
-    card.classList.add('done');card.querySelector('.val').textContent=c.dataset.v+(M.u?' '+M.u:'');card.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b===c));countLbl();refreshCta();return;}
+  const o=t.closest('[data-other]');if(o){const card=o.closest('.dc'),row=card.querySelector('.other');row.hidden=false;row.querySelector('input').focus();return;}
+  const sv=t.closest('[data-save]');if(sv){const k=sv.dataset.save,card=sv.closest('.dc'),inp=card.querySelector('.other input'),er=card.querySelector('.oerr'),am=ALL.find(x=>x.id===k),Mt=METRICS[k];
+    const raw=inp.value.replace(/,/g,'').trim(),v=parseFloat(raw);
+    if(!raw||isNaN(v)){er.textContent='כתבו מספר, למשל '+Mt.chips[1]+'.';inp.focus();return;}
+    if(v<am.min||v>am.max){er.textContent=`הערך נראה לא סביר. כתבו מספר בין ${fmt(am,am.min)} ל-${fmt(am,am.max)}.`;inp.focus();return;}
+    er.textContent='';const val=fmt(am,v);S.logs[k]=val;persist();card.classList.add('done');card.querySelector('.val').textContent=val+(Mt.u?' '+Mt.u:'');
+    card.querySelectorAll('[data-v],[data-other]').forEach(b=>b.setAttribute('aria-pressed',b.hasAttribute('data-other')));card.querySelector('.other').hidden=true;countLbl();refreshCta();return;}
+  const c=t.closest('.chip[data-v]');if(c){const k=c.dataset.k;S.logs[k]=c.dataset.v;persist();const card=c.closest('.dc'),M=METRICS[k];
+    card.classList.add('done');card.querySelector('.val').textContent=c.dataset.v+(M.u?' '+M.u:'');card.querySelectorAll('[data-v],[data-other]').forEach(b=>b.setAttribute('aria-pressed',b===c));card.querySelector('.other').hidden=true;card.querySelector('.oerr').textContent='';countLbl();refreshCta();return;}
   const a=t.closest('[data-ans]');if(a){swipeTop(a.dataset.ans==='1');}
 });
 function mHint(){const h=document.getElementById('mhint');if(!h)return;const n=S.metrics.size;h.textContent=n>=NEED?`נבחרו ${n} מדדים`:`עוד ${NEED-n} ${NEED-n===1?'מדד':'מדדים'}`;}
@@ -980,15 +993,15 @@ function showIntro(){
     welcome:'ברוכים הבאים, אנחנו',
     subtitle:'דופק, שינה, צעדים ושתייה — יומן אחד, נקי ופשוט.',
     emoji:['❤️','💧','😴','👟','☕'],
-    buttons:[{id:'start',label:'התחל לעקוב',primary:true},{id:'quick',label:'כניסה מהירה'}],
+    buttons:[{id:'start',label:onbDone()?'כניסה':'התחל לעקוב',primary:true}],
     onEnter:id=>{try{sessionStorage.setItem(INTRO_KEY,'1');}catch(_){}
       unmountIntro();unmountIntro=null;
-      if(id==='start'){if(!onbDone())openOnboarding();else{target=Math.round(target);setTimeout(openSheet,520);}}
+      if(!onbDone())openOnboarding();
     }
   });
 }
 let seen=false;try{seen=sessionStorage.getItem(INTRO_KEY)==='1';}catch(_){}
-if(!seen)showIntro();
+if(!seen)showIntro();else if(!onbDone())openOnboarding();
 
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(layout,120);});
 const start=()=>{layout();readBG();requestAnimationFrame(frame);};

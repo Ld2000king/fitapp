@@ -11,6 +11,7 @@ Skipped: social proof (no real reviews yet), permission priming (app uses none),
 ## Implementation
 - Integrated into app/index.html (opens from the coolbuble intro's "התחל לעקוב"; first launch only, flag `madadim-onb-done`).
 - Finish: keeps only the chosen metrics (goal first) → `madadim-setup`; demo logs become today's entries (note "מההיכרות").
-- Skip link on the welcome screen → app with sample data.
+- Onboarding is mandatory: no skip link, no quick-entry button; goals, pains (≥1), every relate card, metrics (≥3) and 3 real entries are required. Re-opens on reload until completed.
+- Demo cards have an "אחר" (other) option for an exact value, validated against each metric's range.
 - Reset: "אפס והתחל את ההיכרות מחדש" link at the bottom of the app.
 - Standalone design page still at onboard/index.html.
