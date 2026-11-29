@@ -769,7 +769,7 @@ function finishOnb(result){
   if(result){
     const now=new Date(),hm=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
     Object.entries(result.logs).forEach(([k,v])=>{const m=ALL.find(x=>x.id===k);if(m)m.e.push({v:+String(v).replace(/,/g,''),t:hm,n:'מההיכרות',d:today()});});
-    try{localStorage.setItem(SETUP,JSON.stringify({goal:result.goal,metrics:result.metrics}));}catch(_){}
+    try{localStorage.setItem(SETUP,JSON.stringify({goals:result.goals,metrics:result.metrics}));}catch(_){}
     applySetup(result.metrics);save();
   }
   const el=document.getElementById('onb');el.classList.add('leave');document.body.style.overflow='';
@@ -800,11 +800,13 @@ const PAINS=[
   {id:'quit',e:'📉',l:'אני מתחיל ונוטש אחרי שבוע',f:'מתחילים רק עם המדדים שבחרת, לא עם עשרים שדות.'},
   {id:'mistake',e:'✏️',l:'פחד לרשום משהו לא נכון',f:'כל רישום אפשר למחוק, ויש „בטל” מיד אחרי שמירה.'}];
 const RELATE=['אני לא באמת זוכר כמה ישנתי אתמול','אני שותה פחות ממה שנדמה לי','אני בודק את הדופק רק כשמשהו מרגיש לא בסדר','ניסיתי לרשום בפתקים בטלפון — זה לא החזיק'];
-const S={goal:null,pains:new Set(),relate:{},metrics:new Set(),logs:{}};
-try{const sv=JSON.parse(localStorage.getItem('madadim-onb')||'null');if(sv){S.goal=sv.goal;S.pains=new Set(sv.pains);S.metrics=new Set(sv.metrics);S.logs=sv.logs||{};}}catch(_){}
-const persist=()=>{try{localStorage.setItem('madadim-onb',JSON.stringify({goal:S.goal,pains:[...S.pains],metrics:[...S.metrics],logs:S.logs}));}catch(_){}};
+const S={goals:[],pains:new Set(),relate:{},metrics:new Set(),logs:{}};
+try{const sv=JSON.parse(localStorage.getItem('madadim-onb')||'null');if(sv){S.goals=Array.isArray(sv.goals)?sv.goals:(sv.goal?[sv.goal]:[]);S.pains=new Set(sv.pains);S.metrics=new Set(sv.metrics);S.logs=sv.logs||{};}}catch(_){}
+const persist=()=>{try{localStorage.setItem('madadim-onb',JSON.stringify({goals:S.goals,pains:[...S.pains],metrics:[...S.metrics],logs:S.logs}));}catch(_){}};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const goalLabel=()=>GOALS.find(g=>g.id===S.goal)?.l||'';
+const gl=id=>GOALS.find(g=>g.id===id)?.l||'';
+const goalList=()=>S.goals.map(gl);
+const joinHe=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' ו'+a[a.length-1];
 const NEED=3;
 
 const SCREENS=[
@@ -815,11 +817,11 @@ const SCREENS=[
    <div class="hero" aria-hidden="true">${['steps','pulse','sleep'].map(k=>{const m=METRICS[k];return`<div class="mc" style="--t:${m.t}"><span class="bub">${m.e}</span><b>${m.n}</b><small>היום</small><div class="v">${{steps:'9.8',pulse:'61',sleep:'7.4'}[k]}<span>${k==='steps'?'k':m.u}</span></div></div>`;}).join('')}</div>`,
    cta:'בואו נתחיל',extra:`<p class="tag"><b>על זה</b> · אנחנו כאן לדאוג לך ולהיות על זה</p><p class="tag">לוקח פחות מדקה · בלי הרשמה</p><button class="link" id="onbSkip">דלג ישר לאפליקציה</button>`}),
  /* 2 goal */ ()=>({html:`
-   <h1>מה הכי חשוב לך עכשיו?</h1><p class="sub">נבחר אחד. נבנה סביבו את המסך הראשון שלך.</p>
-   <div class="opts" role="group">${GOALS.map(g=>`<button class="opt" data-goal="${g.id}" aria-pressed="${S.goal===g.id}"><span class="e">${g.e}</span>${g.l}<span class="ck"></span></button>`).join('')}</div>`,
-   cta:'המשך',ok:()=>!!S.goal}),
+   <h1>מה הכי חשוב לך עכשיו?</h1><p class="sub">אפשר לבחור כמה. נבנה סביבן את המסך הראשון שלך.</p>
+   <div class="opts" role="group">${GOALS.map(g=>`<button class="opt multi" data-goal="${g.id}" aria-pressed="${S.goals.includes(g.id)}"><span class="e">${g.e}</span>${g.l}<span class="ck"></span></button>`).join('')}</div>`,
+   cta:'המשך',ok:()=>S.goals.length>0,extra:`<p class="hint" id="ghint">${S.goals.length?`נבחרו ${S.goals.length}`:'בחרו לפחות אחת'}</p>`}),
  /* 3 pains */ ()=>({html:`
-   <h1>מה מפריע לך ${esc(goalLabel().replace(/^ל/,'ל'))}?</h1><p class="sub">אפשר לבחור כמה. אין תשובה לא נכונה.</p>
+   <h1>${S.goals.length===1?`מה מפריע לך ${esc(gl(S.goals[0]))}?`:'מה מפריע לך להגיע לזה?'}</h1><p class="sub">אפשר לבחור כמה. אין תשובה לא נכונה.</p>
    <div class="opts" role="group">${PAINS.map(p=>`<button class="opt multi" data-pain="${p.id}" aria-pressed="${S.pains.has(p.id)}"><span class="e">${p.e}</span>${p.l}<span class="ck"></span></button>`).join('')}</div>`,
    cta:'המשך'}),
  /* 4 relate */ ()=>({html:`
@@ -838,12 +840,12 @@ const SCREENS=[
    <tr><td>רישום בשתי נגיעות</td><td class="y1" aria-label="כן">✓</td><td class="n1" aria-label="לא">✕</td></tr>
    <tr><td>חיפוש לפי שעה, ערך או הערה</td><td class="y1" aria-label="כן">✓</td><td class="n1" aria-label="לא">✕</td></tr>
    </tbody></table>`,cta:'בואו נבחר מדדים'}),
- /* 7 preferences */ ()=>{if(!S.metrics.size&&S.goal){S.metrics.add(S.goal);['water','steps','pulse'].forEach(k=>{if(S.metrics.size<3)S.metrics.add(k);});}
+ /* 7 preferences */ ()=>{if(!S.metrics.size&&S.goals.length){S.goals.forEach(g=>S.metrics.add(g));['water','steps','pulse'].forEach(k=>{if(S.metrics.size<3)S.metrics.add(k);});}
    return{html:`<h1>מה נעקוב אחריו?</h1><p class="sub">בחרו לפחות ${NEED}. אלה יהיו הכרטיסים שלך — אפשר לשנות אחר כך.</p>
    <div class="opts grid2" role="group">${Object.entries(METRICS).map(([k,m])=>`<button class="opt multi" data-metric="${k}" aria-pressed="${S.metrics.has(k)}"><span class="e">${m.e}</span>${m.n}<small>${esc(m.d)}</small><span class="ck"></span></button>`).join('')}</div>
    <p class="hint" id="mhint"></p>`,cta:'בנו לי את הכרטיסים',ok:()=>S.metrics.size>=NEED,onMount:mHint};},
  /* 8 processing */ ()=>({html:`<div class="proc"><div class="ring" aria-hidden="true"></div><h1>בונים את הכרטיסים שלך…</h1>
-   <ul class="plist" id="plist"><li>מסדרים ${S.metrics.size} מדדים</li><li>שמים את „${esc(goalLabel())}” ראשון</li><li>מכינים את היום הראשון</li></ul></div>`,auto:true,onMount:runProc}),
+   <ul class="plist" id="plist"><li>מסדרים ${S.metrics.size} מדדים</li><li>${S.goals.length===1?`שמים את „${esc(gl(S.goals[0]))}” ראשון`:'שמים את המטרות שלך ראשונות'}</li><li>מכינים את היום הראשון</li></ul></div>`,auto:true,onMount:runProc}),
  /* 9 demo */ ()=>{const ks=order();return{html:`<h1>הרישום הראשון שלך</h1><p class="sub">נגיעה בערך = נרשם. רשמו ${NEED} מדידות של היום.</p>
    <div class="dcards">${ks.map(k=>{const m=METRICS[k],v=S.logs[k];return`<section class="dc${v?' done':''}" style="--t:${m.t}" data-k="${k}"><div class="row"><span class="bub" aria-hidden="true">${m.e}</span><div><b>${m.n}</b><small>${esc(m.d)}</small></div><span class="val">${v?esc(v)+(m.u?' '+m.u:''):'—'}</span></div>
      <div class="chips" role="group" aria-label="${esc(m.n)}">${m.chips.map(c=>`<button class="chip" data-k="${k}" data-v="${c}" aria-pressed="${v===c}">${c}</button>`).join('')}</div></section>`;}).join('')}</div>
@@ -852,10 +854,10 @@ const SCREENS=[
    return{html:`<h1>היום הראשון שלך מוכן</h1><p class="sub">זה בדיוק מה שתראו באפליקציה — הכרטיסים שלך והרישומים של היום.</p>
    <div class="res"><header><b>היום שלך</b><small>${now.toLocaleDateString('he-IL',{day:'numeric',month:'long'})}</small></header>
    <ul>${ks.map(k=>`<li><span class="t">${hm}</span><span aria-hidden="true">${METRICS[k].e}</span>${METRICS[k].n}<span class="v">${esc(S.logs[k])} ${METRICS[k].u}</span></li>`).join('')}</ul></div>
-   <p class="note">🎯 המטרה שלך: <b>${esc(goalLabel())}</b>. הכרטיס שלה יופיע ראשון בקרוסלה.</p>`,
+   <p class="note">🎯 ${S.goals.length>1?'המטרות שלך':'המטרה שלך'}: <b>${esc(joinHe(goalList()))}</b>. ${S.goals.length>1?'הכרטיסים שלהן יופיעו ראשונים':'הכרטיס שלה יופיע ראשון'} בקרוסלה.</p>`,
    cta:'פתחו את האפליקציה',extra:`<button class="btn ghost" id="copy">העתק סיכום לשליחה לחבר</button>`,onMount:mountCopy};},
 ];
-const order=()=>{const ks=[...S.metrics];if(S.goal&&ks.includes(S.goal)){ks.splice(ks.indexOf(S.goal),1);ks.unshift(S.goal);}return ks;};
+const order=()=>{const ks=[...S.metrics],first=S.goals.filter(g=>ks.includes(g));return[...first,...ks.filter(k=>!first.includes(k))];};
 
 let idx=0;try{const v=+sessionStorage.getItem('madadim-onb-step');if(v>0&&v<SCREENS.length&&v!==7)idx=v;}catch(_){}
 const host=document.getElementById('onb'),screen=document.getElementById('onbScreen'),bar=document.getElementById('onbBar'),back=document.getElementById('onbBack'),stepLbl=document.getElementById('onbStep');
@@ -874,8 +876,8 @@ back.onclick=()=>{if(idx>0){idx--;if(SCREENS[idx]().auto)idx--;render();}};
 screen.addEventListener('click',e=>{
   const t=e.target;
   if(t.closest('#onbSkip')){finishOnb(null);return;}
-  if(t.closest('#cta')){if(idx===SCREENS.length-1){finishOnb({goal:S.goal,metrics:order(),logs:{...S.logs}});return;}next();return;}
-  const g=t.closest('[data-goal]');if(g){S.goal=g.dataset.goal;S.metrics.clear();S.logs={};persist();screen.querySelectorAll('[data-goal]').forEach(b=>b.setAttribute('aria-pressed',b===g));refreshCta();return;}
+  if(t.closest('#cta')){if(idx===SCREENS.length-1){finishOnb({goals:[...S.goals],metrics:order(),logs:{...S.logs}});return;}next();return;}
+  const g=t.closest('[data-goal]');if(g){const id=g.dataset.goal;S.goals=S.goals.includes(id)?S.goals.filter(x=>x!==id):[...S.goals,id];S.metrics.clear();S.logs={};persist();g.setAttribute('aria-pressed',S.goals.includes(id));const h=document.getElementById('ghint');if(h)h.textContent=S.goals.length?`נבחרו ${S.goals.length}`:'בחרו לפחות אחת';refreshCta();return;}
   const p=t.closest('[data-pain]');if(p){const id=p.dataset.pain;S.pains.has(id)?S.pains.delete(id):S.pains.add(id);p.setAttribute('aria-pressed',S.pains.has(id));persist();return;}
   const m=t.closest('[data-metric]');if(m){const id=m.dataset.metric;if(S.metrics.has(id)){S.metrics.delete(id);delete S.logs[id];}else S.metrics.add(id);m.setAttribute('aria-pressed',S.metrics.has(id));persist();mHint();refreshCta();return;}
   const c=t.closest('.chip');if(c){const k=c.dataset.k;S.logs[k]=c.dataset.v;persist();const card=c.closest('.dc'),M=METRICS[k];
