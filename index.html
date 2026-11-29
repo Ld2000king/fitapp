@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#121317">
 <title>על זה — היום שלך</title>
 <meta name="description" content="על זה — אנחנו כאן לדאוג לך ולהיות על זה. יומן יומי לדופק, שינה, צעדים ושתייה.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,23 +16,14 @@
    COLOUR+TYPE: warm off-white, ink, one coral primary for the main action only; Heebo 400/600/700
    LAYOUT: one column ≤560px, sticky action in the thumb zone */
 :root{
-  color-scheme:light dark;
-  --primary:#C93A22;--on-primary:#fff;
-  --bg:#F6F5F2;--surface:#FFFFFF;--text:#16181D;--muted:#5B6170;--border:#E6E5E1;--danger:#B42318;
+  color-scheme:dark;
+  --primary:#FF7A5C;--on-primary:#1A0A05;
+  --bg:#121317;--surface:#1B1D23;--text:#ECEEF2;--muted:#A3A9B6;--border:#2A2E38;--danger:#FF8A80;
   --font:'Heebo',system-ui,-apple-system,sans-serif;
   --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;
-  --radius:16px;--shadow:0 4px 16px rgba(16,24,40,.08);--ok:#0E8A5F;--bad:#B42318;
+  --radius:16px;--shadow:0 4px 16px rgba(0,0,0,.45);--ok:#4ADE9B;--bad:#FF8A80;
   --tap:44px;--dur:200ms;--ease:cubic-bezier(.2,.8,.2,1);
 }
-:root[data-theme=dark]{
-  color-scheme:dark;--primary:#FF7A5C;--on-primary:#1A0A05;
-  --bg:#121317;--surface:#1B1D23;--text:#ECEEF2;--muted:#A3A9B6;--border:#2A2E38;--danger:#FF8A80;--ok:#4ADE9B;--bad:#FF8A80;
-  --shadow:0 4px 16px rgba(0,0,0,.45);
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --primary:#FF7A5C;--on-primary:#1A0A05;
-  --bg:#121317;--surface:#1B1D23;--text:#ECEEF2;--muted:#A3A9B6;--border:#2A2E38;--danger:#FF8A80;--ok:#4ADE9B;--bad:#FF8A80;
-  --shadow:0 4px 16px rgba(0,0,0,.45);}}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font:400 16px/1.5 var(--font);overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
@@ -297,9 +289,8 @@ h2{font-size:20px;font-weight:600}
 .bi-head{margin:0;font-family:"Frank Ruhl Libre",Georgia,serif;font-weight:300;font-size:clamp(30px,8.6vw,40px);line-height:1.12;letter-spacing:-.01em;color:color-mix(in srgb,var(--bi-fg) 55%,transparent)}
 .bi-head-a{font-weight:900;font-size:clamp(38px,10.5vw,56px);line-height:1.02;text-wrap:balance;letter-spacing:-.02em;color:var(--bi-fg);text-shadow:0 14px 30px rgba(16,22,26,.12)}
 .bi-accent{background:linear-gradient(100deg,#C93A22 0%,#E5673F 40%,#F5A524 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;padding-inline:.04em}
-:root[data-theme=dark] .bi-head-a{text-shadow:0 14px 30px rgba(0,0,0,.6)}
-:root[data-theme=dark] .bi-accent{background-image:linear-gradient(100deg,#FF7A5C 0%,#FFB36B 60%,#FFD58A 100%)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bi-accent{background-image:linear-gradient(100deg,#FF7A5C 0%,#FFB36B 60%,#FFD58A 100%)}:root:not([data-theme=light]) .bi-head-a{text-shadow:0 14px 30px rgba(0,0,0,.6)}}
+ .bi-head-a{text-shadow:0 14px 30px rgba(0,0,0,.6)}
+.bi-root .bi-accent{background-image:linear-gradient(100deg,#FF7A5C 0%,#FFB36B 60%,#FFD58A 100%)}
 .bi-head em{font-style:italic;color:var(--bi-fg)}
 .bi-sub{margin:16px 0 0;font-size:15px;line-height:1.5;color:var(--bi-sub);max-width:290px}
 .bi-a{transition:opacity .2s}
@@ -366,7 +357,6 @@ h2{font-size:20px;font-weight:600}
         <span class="ab-kbd" dir="ltr">ESC</span>
         <button class="ab-x" id="abSearchClose" aria-label="סגירת החיפוש" tabindex="-1"><svg class="i"><use href="#i-x"/></svg></button>
       </div>
-      <button class="ab-icon" id="theme" aria-label="מעבר למצב כהה"><svg class="i"><use href="#i-moon"/></svg></button>
       <button class="ab-cta" id="addBtn"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span class="ab-sweep" id="addLbl"></span></button>
     </div>
   </nav>
@@ -642,12 +632,7 @@ function toast(msg,fn){tMsg.textContent=msg;undoFn=fn;undoBtn.hidden=!fn;tEl.cla
 undoBtn.onclick=()=>{undoFn&&undoFn();undoFn=null;tEl.classList.remove('on');};
 
 /* theme */
-const root=document.documentElement,themeBtn=document.getElementById('theme');
-const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
-function syncTheme(){themeBtn.innerHTML=`<svg class="i"><use href="#i-${isDark()?'sun':'moon'}"/></svg>`;themeBtn.setAttribute('aria-label',isDark()?'מעבר למצב בהיר':'מעבר למצב כהה');readBG();}
-themeBtn.onclick=()=>{root.dataset.theme=isDark()?'light':'dark';syncTheme();};
-new MutationObserver(syncTheme).observe(root,{attributes:true,attributeFilter:['data-theme']});
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncTheme);
+/* dark mode only */
 
 
 /* ---------- coolbuble intro (skill: coolbuble) ---------- */
@@ -893,7 +878,7 @@ let seen=false;try{seen=sessionStorage.getItem(INTRO_KEY)==='1';}catch(_){}
 if(!seen)showIntro();
 
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(layout,120);});
-const start=()=>{layout();syncTheme();requestAnimationFrame(frame);};
+const start=()=>{layout();readBG();requestAnimationFrame(frame);};
 (document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(start);
 }
 </script>
