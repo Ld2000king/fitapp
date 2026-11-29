@@ -1,4 +1,6 @@
-# מדדים — fitapp
+# על זה — fitapp
+
+> אנחנו כאן לדאוג לך ולהיות על זה
 
 A daily health log: heart rate, sleep, steps, water, weight and coffee. Hebrew, RTL, mobile-first. Everything lives in a single `index.html` with no dependencies or build step.
 

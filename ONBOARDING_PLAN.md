@@ -1,4 +1,5 @@
-# ONBOARDING_PLAN — מדדים
+# ONBOARDING_PLAN — על זה
+Slogan: אנחנו כאן לדאוג לך ולהיות על זה
 ## App profile
 Daily health log (pulse, sleep, steps, water, weight, coffee) — single-page web app, Hebrew RTL, free, local-only storage, no permissions.
 ## Transformation

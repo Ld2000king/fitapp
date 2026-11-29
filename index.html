@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>מדדים — היום שלך</title>
+<title>על זה — היום שלך</title>
+<meta name="description" content="על זה — אנחנו כאן לדאוג לך ולהיות על זה. יומן יומי לדופק, שינה, צעדים ושתייה.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;900&family=Heebo:wght@400;600;700&display=swap" rel="stylesheet">
@@ -294,7 +295,7 @@ h2{font-size:20px;font-weight:600}
 .bi-root.bi-leave{opacity:0;transform:scale(1.04);pointer-events:none}
 .bi-a,.bi-b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 28px;pointer-events:none}
 .bi-head{margin:0;font-family:"Frank Ruhl Libre",Georgia,serif;font-weight:300;font-size:clamp(30px,8.6vw,40px);line-height:1.12;letter-spacing:-.01em;color:color-mix(in srgb,var(--bi-fg) 55%,transparent)}
-.bi-head-a{font-weight:900;font-size:clamp(44px,13vw,60px);line-height:.98;letter-spacing:-.02em;color:var(--bi-fg);text-shadow:0 14px 30px rgba(16,22,26,.12)}
+.bi-head-a{font-weight:900;font-size:clamp(38px,10.5vw,56px);line-height:1.02;text-wrap:balance;letter-spacing:-.02em;color:var(--bi-fg);text-shadow:0 14px 30px rgba(16,22,26,.12)}
 .bi-accent{background:linear-gradient(100deg,#C93A22 0%,#E5673F 40%,#F5A524 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;padding-inline:.04em}
 :root[data-theme=dark] .bi-head-a{text-shadow:0 14px 30px rgba(0,0,0,.6)}
 :root[data-theme=dark] .bi-accent{background-image:linear-gradient(100deg,#FF7A5C 0%,#FFB36B 60%,#FFD58A 100%)}
@@ -357,7 +358,7 @@ h2{font-size:20px;font-weight:600}
 
 <div class="ab-wrap" id="abWrap">
   <nav class="ab" id="ab" aria-label="פעולות">
-    <span class="ab-logo" aria-label="מדדים"><span class="ab-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="ab-word">מדדים</span></span>
+    <span class="ab-logo" aria-label="על זה"><span class="ab-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="ab-word">על זה</span></span>
     <div class="ab-actions">
       <div class="ab-search" id="abSearch">
         <button class="ab-icon" id="abSearchBtn" aria-label="חיפוש ברישומים"><svg class="i"><use href="#i-search"/></svg></button>
@@ -723,7 +724,7 @@ const ONB_DONE='madadim-onb-done',SETUP='madadim-setup';
 const onbDone=()=>{try{return localStorage.getItem(ONB_DONE)==='1';}catch(_){return false;}};
 function openOnboarding(){
   if(document.getElementById('onb'))return;
-  const el=document.createElement('div');el.id='onb';el.setAttribute('role','dialog');el.setAttribute('aria-label','היכרות עם מדדים');
+  const el=document.createElement('div');el.id='onb';el.setAttribute('role','dialog');el.setAttribute('aria-label','היכרות עם על זה');
   el.innerHTML=`<div class="onb-app"><div class="topbar">
     <button class="back" id="onbBack" aria-label="חזרה"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
     <div class="prog" aria-hidden="true"><i id="onbBar"></i></div><span class="step" id="onbStep"></span></div><main id="onbScreen"></main></div>`;
@@ -779,7 +780,7 @@ const SCREENS=[
    <h1>כל המדדים שלך.<br>מקום אחד. שתי נגיעות.</h1>
    <p class="sub">דופק, שינה, צעדים ושתייה — בלי פתקים מפוזרים ובלי טפסים.</p>
    <div class="hero" aria-hidden="true">${['steps','pulse','sleep'].map(k=>{const m=METRICS[k];return`<div class="mc" style="--t:${m.t}"><span class="bub">${m.e}</span><b>${m.n}</b><small>היום</small><div class="v">${{steps:'9.8',pulse:'61',sleep:'7.4'}[k]}<span>${k==='steps'?'k':m.u}</span></div></div>`;}).join('')}</div>`,
-   cta:'בואו נתחיל',extra:`<p class="tag">לוקח פחות מדקה · בלי הרשמה</p><button class="link" id="onbSkip">דלג — אני רוצה לראות את נתוני הדוגמה</button>`}),
+   cta:'בואו נתחיל',extra:`<p class="tag"><b>על זה</b> · אנחנו כאן לדאוג לך ולהיות על זה</p><p class="tag">לוקח פחות מדקה · בלי הרשמה</p><button class="link" id="onbSkip">דלג — אני רוצה לראות את נתוני הדוגמה</button>`}),
  /* 2 goal */ ()=>({html:`
    <h1>מה הכי חשוב לך עכשיו?</h1><p class="sub">נבחר אחד. נבנה סביבו את המסך הראשון שלך.</p>
    <div class="opts" role="group">${GOALS.map(g=>`<button class="opt" data-goal="${g.id}" aria-pressed="${S.goal===g.id}"><span class="e">${g.e}</span>${g.l}<span class="ck"></span></button>`).join('')}</div>`,
@@ -794,11 +795,11 @@ const SCREENS=[
    <div class="yn"><button class="n" data-ans="0" aria-label="לא ממש">✕</button><button class="y" data-ans="1" aria-label="כן, זה אני">✓</button></div>`,
    cta:'דלג',ghostCta:true,onMount:mountDeck}),
  /* 5 solution */ ()=>{const picked=PAINS.filter(p=>S.pains.has(p.id));const list=(picked.length?picked:PAINS.slice(0,3));
-   return{html:`<h1>ככה זה עובד אצלך</h1><p class="sub">${picked.length?'מה שסימנת, ומה מדדים עושה עם זה:':'הדברים שהכי מפריעים לרוב האנשים, ומה מדדים עושה עם זה:'}</p>
+   return{html:`<h1>ככה זה עובד אצלך</h1><p class="sub">${picked.length?'מה שסימנת, ואיך „על זה” מטפלת בזה:':'הדברים שהכי מפריעים לרוב האנשים, ואיך „על זה” מטפלת בזה:'}</p>
    <div class="sol">${list.map(p=>`<div><s>${esc(p.l)}</s><b>${esc(p.f)}</b></div>`).join('')}</div>`,cta:'נשמע טוב'};},
  /* 6 comparison */ ()=>({html:`
    <h1>למה לא פשוט פתקים?</h1><p class="sub">אפשר. רק שהמספרים לא מתחברים לבד.</p>
-   <table><thead><tr><th scope="col"></th><th scope="col" class="us">מדדים</th><th scope="col">פתקים בטלפון</th></tr></thead><tbody>
+   <table><thead><tr><th scope="col"></th><th scope="col" class="us">על זה</th><th scope="col">פתקים בטלפון</th></tr></thead><tbody>
    <tr><td>כל המדדים במסך אחד</td><td class="y1" aria-label="כן">✓</td><td class="n1" aria-label="לא">✕</td></tr>
    <tr><td>סה״כ וממוצע יומי אוטומטי</td><td class="y1" aria-label="כן">✓</td><td class="n1" aria-label="לא">✕</td></tr>
    <tr><td>רישום בשתי נגיעות</td><td class="y1" aria-label="כן">✓</td><td class="n1" aria-label="לא">✕</td></tr>
@@ -853,7 +854,7 @@ function countLbl(){const el=document.getElementById('count');if(!el)return;cons
   el.classList.toggle('ok',n>=NEED);el.textContent=n>=NEED?'מעולה — רשמת את היום הראשון!':n===NEED-1?'עוד רישום אחד':`עוד ${NEED-n} רישומים`;}
 function runProc(){/* auto-advance */const lis=[...document.querySelectorAll('#plist li')];lis.forEach((li,i)=>setTimeout(()=>li.classList.add('on'),450+i*600));setTimeout(()=>{if(idx===7&&document.getElementById('onb'))next();},2400);}
 function mountCopy(){document.getElementById('copy').onclick=async()=>{
-  const txt=`היום שלי במדדים:\n${order().filter(k=>S.logs[k]).map(k=>`${METRICS[k].e} ${METRICS[k].n}: ${S.logs[k]} ${METRICS[k].u}`).join('\n')}`;
+  const txt=`היום שלי ב„על זה”:\n${order().filter(k=>S.logs[k]).map(k=>`${METRICS[k].e} ${METRICS[k].n}: ${S.logs[k]} ${METRICS[k].u}`).join('\n')}`;
   try{await navigator.clipboard.writeText(txt);toast('הסיכום הועתק — אפשר להדביק בוואטסאפ');}catch(_){toast('לא הצלחנו להעתיק. נסו שוב');}};}
 
 /* swipe deck */
@@ -876,9 +877,9 @@ let unmountIntro=null;
 function showIntro(){
   if(unmountIntro)return;
   unmountIntro=mountBubbleIntro(document.body,{
-    name:'למדדים',
-    headline:'הגוף שלך,<br/><span class="bi-accent">במספרים.</span>',
-    welcome:'ברוכים הבאים',
+    name:'על זה',
+    headline:'אנחנו כאן לדאוג לך<br/>ו<span class="bi-accent">להיות על זה.</span>',
+    welcome:'ברוכים הבאים, אנחנו',
     subtitle:'דופק, שינה, צעדים ושתייה — יומן אחד, נקי ופשוט.',
     emoji:['❤️','💧','😴','👟','☕'],
     buttons:[{id:'start',label:'התחל לעקוב',primary:true},{id:'demo',label:'עיין בנתוני הדוגמה'}],
